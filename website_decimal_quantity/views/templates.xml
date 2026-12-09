@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 19 trunca la cantidad con int() en el resumen del pedido (checkout/confirmación)
+         y en el reorden rápido: 2.5 se mostraba como "2". -->
+    <template id="cart_summary_content_decimal" inherit_id="website_sale.cart_summary_content">
+        <xpath expr="//t[@t-out='int(line.product_uom_qty)']" position="attributes">
+            <attribute name="t-out">int(line.product_uom_qty) if line.product_uom_qty == int(line.product_uom_qty) else line.product_uom_qty</attribute>
+        </xpath>
+    </template>
+    <template id="quick_reorder_history_decimal" inherit_id="website_sale.quick_reorder_history">
+        <xpath expr="//input[hasclass('o_wsale_quick_reorder_qty_input')]" position="attributes">
+            <attribute name="t-att-value">int(order_line.product_uom_qty) if order_line.product_uom_qty == int(order_line.product_uom_qty) else order_line.product_uom_qty</attribute>
+        </xpath>
+    </template>
+</odoo>

@@ -6,10 +6,45 @@ from datetime import datetime
 from io import BytesIO
 
 import xlrd
+
+try:
+    import openpyxl
+except ImportError:  # pragma: no cover
+    openpyxl = None
 from odoo import fields, models, api, _
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
+
+
+class _Cell:
+    """Celda minima compatible con xlrd (atributo .value)."""
+    __slots__ = ('value',)
+
+    def __init__(self, value):
+        self.value = value
+
+
+def _load_sheet(file_content):
+    """Devuelve (filas, datemode). Cada fila es una lista de _Cell.
+
+    xlrd >= 2.0 ya no lee .xlsx, asi que para xlsx se usa openpyxl
+    (valores vacios -> '' para mantener la semantica de xlrd).
+    """
+    if file_content[:2] == b'PK':
+        if openpyxl is None:
+            raise UserError(_("Falta la libreria openpyxl para leer ficheros .xlsx"))
+        wb = openpyxl.load_workbook(BytesIO(file_content), data_only=True, read_only=True)
+        ws = wb.worksheets[0]
+        rows = []
+        for r in ws.iter_rows(values_only=True):
+            rows.append([_Cell('' if v is None else v) for v in r])
+        wb.close()
+        return rows, None
+    book = xlrd.open_workbook(file_contents=file_content)
+    sh = book.sheet_by_index(0)
+    return [[_Cell(c.value) for c in sh.row(i)] for i in range(sh.nrows)], book.datemode
+
 
 class ImportAccountMove(models.TransientModel):
     _name = 'import.account.move'
@@ -139,28 +174,26 @@ class ImportAccountMove(models.TransientModel):
                 - move_data (dict): Datos del asiento contable
                 - lines_data (list): Lista de líneas del asiento contable
         """
-        # Crear un archivo temporal para el Excel
-        with tempfile.NamedTemporaryFile(delete=False) as temp_file:
-            temp_file.write(file_content)
-            temp_file_path = temp_file.name
-
         try:
-            # Abrir el archivo Excel
-            workbook = xlrd.open_workbook(temp_file_path)
-            worksheet = workbook.sheet_by_index(0)
+            rows, datemode = _load_sheet(file_content)
+            nrows = len(rows)
 
             # Inicializar datos del movimiento
             move_data = {'ref': 'Asiento importado de Excel: ' + datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 
             # Leer la fecha del asiento de la fila 0 (primera fila del Excel)
-            if worksheet.nrows > 0:
+            if nrows > 0:
                 try:
                     # Intentar obtener la fecha de la celda A1 (fila 0, columna 0)
-                    cell_value = worksheet.cell_value(0, 0)
-                    if isinstance(cell_value, float):
+                    cell_value = rows[0][0].value if rows[0] else ''
+                    if isinstance(cell_value, datetime):
+                        move_data['date'] = cell_value.date()
+                    elif hasattr(cell_value, 'year') and hasattr(cell_value, 'month'):
+                        move_data['date'] = cell_value
+                    elif isinstance(cell_value, (int, float)):
                         # Si es un número float, intentar convertirlo a fecha de Excel
                         try:
-                            date_tuple = xlrd.xldate_as_tuple(cell_value, workbook.datemode)
+                            date_tuple = xlrd.xldate_as_tuple(cell_value, datemode or 0)
                             move_date = datetime(date_tuple[0], date_tuple[1], date_tuple[2]).date()
                             move_data['date'] = move_date
                             _logger.info(f"Se utilizará la fecha {move_date} del Excel para el asiento contable")
@@ -184,8 +217,8 @@ class ImportAccountMove(models.TransientModel):
             errors = []  # Lista para recopilar errores
 
             # Empezar desde la fila 1 (saltando la fila de fecha)
-            for row_index in range(1, worksheet.nrows):
-                row = worksheet.row(row_index)
+            for row_index in range(1, nrows):
+                row = rows[row_index]
 
                 # Verificar si la fila tiene datos
                 if not any(cell.value for cell in row):
@@ -194,7 +227,7 @@ class ImportAccountMove(models.TransientModel):
                 # Obtener los valores de las columnas
                 try:
                     # Verificar que las columnas A, B y E (columnas 0, 1 y 4) estén rellenas
-                    if not row[0].value or not row[1].value or not row[3].value or not row[4].value:
+                    if not row[0].value or not row[1].value or not (row[3].value or row[4].value):
                         continue
 
                     # O = columna 14 (debe), R = columna 17 (haber), E = columna 4 (código cuenta/subcuenta), I = columna 8 (descripción)
@@ -204,14 +237,18 @@ class ImportAccountMove(models.TransientModel):
 
                     # Obtener la subcuenta/código de cuenta de la columna E (índice 4)
                     # Esta columna contiene tanto el código de cuenta como la subcuenta
-                    if len(row) > 4 and row[4].value:
-                        if isinstance(row[4].value, float):
-                            if row[4].value == int(row[4].value):
-                                account_code = str(int(row[4].value))
+                    # (el fichero de ejemplo ASIENTO CIERRE 2024.xlsx trae la
+                    # cuenta en la columna D; otros formatos la traen en la E)
+                    code_cell = row[4].value if len(row) > 4 and row[4].value else (
+                        row[3].value if len(row) > 3 else '')
+                    if code_cell:
+                        if isinstance(code_cell, (int, float)):
+                            if code_cell == int(code_cell):
+                                account_code = str(int(code_cell))
                             else:
-                                account_code = str(row[4].value)
+                                account_code = str(code_cell)
                         else:
-                            account_code = str(row[4].value).strip()
+                            account_code = str(code_cell).strip()
                     else:
                         continue  # Si no hay código de cuenta, saltar esta fila
 
@@ -283,14 +320,10 @@ class ImportAccountMove(models.TransientModel):
 
             return move_data, lines_data
 
-        except xlrd.XLRDError as e:
+        except Exception as e:
+            if isinstance(e, UserError):
+                raise
             raise UserError(_("Error leyendo el archivo Excel: %s") % str(e))
-        finally:
-            # Eliminar el archivo temporal
-            try:
-                os.unlink(temp_file_path)
-            except:
-                pass
 
     def _account_requires_partner(self, account_code):
         """

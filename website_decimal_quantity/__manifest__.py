@@ -33,6 +33,7 @@
     'website': 'https://www.cybrosys.com',
     'depends': ['website_sale'],
     'data': [
+        'views/templates.xml',
     ],
     'assets': {
         'web.assets_frontend': [

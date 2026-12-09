@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Se ejecuta en cada -u del módulo (idempotente). -->
+    <function model="ir.ui.view" name="_calatayud_fix_dynamic_snippet_template_keys"/>
+</odoo>

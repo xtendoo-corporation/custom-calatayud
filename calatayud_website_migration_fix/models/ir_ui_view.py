@@ -1,4 +1,4 @@
-from odoo import models, _
+from odoo import api, models, _
 from odoo.tools import html_escape
 
 
@@ -86,3 +86,32 @@ class IrUiView(models.Model):
                 'message': message,
             })
         return fixed
+
+    @api.model
+    def _calatayud_fix_dynamic_snippet_template_keys(self):
+        """Los snippets dinámicos de producto guardados en el contenido de la web
+        (p. ej. data-template-key="website_sale.dynamic_filter_template_product_product_borderless_1")
+        usan claves de plantilla de Odoo 17/18 que ya no existen en Odoo 19 (solo queda
+        'products_item'; la variante visual va en la clase CSS s_product_product_*).
+        Al renderizarlos, la ficha de producto y la portada lanzan MissingError
+        ("Template not found") en /website/snippet/filters. Se redirigen a la
+        plantilla vigente. Idempotente; se ejecuta en cada actualización del módulo."""
+        target = 'website_sale.dynamic_filter_template_product_product_products_item'
+        if not self.env['ir.ui.view'].sudo().search_count([('key', '=', target)]):
+            return 0
+        self.env.cr.execute(
+            """
+            UPDATE ir_ui_view
+               SET arch_db = regexp_replace(
+                       arch_db::text,
+                       'website_sale\\.dynamic_filter_template_product_product_(?!products_item)[a-z0-9_]+',
+                       %s, 'g')::jsonb
+             WHERE type = 'qweb'
+               AND arch_db::text ~ 'website_sale\\.dynamic_filter_template_product_product_(?!products_item)[a-z0-9_]+'
+            """,
+            [target],
+        )
+        count = self.env.cr.rowcount
+        if count:
+            self.env.invalidate_all()
+        return count

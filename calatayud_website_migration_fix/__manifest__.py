@@ -32,7 +32,9 @@
         'website_sale_collect',
         'website_out_stock',
     ],
-    'data': [],
+    'data': [
+        'data/fix_data.xml',
+    ],
     'assets': {
         'web.assets_frontend': [
             'calatayud_website_migration_fix/static/src/xml/website_sale_stock_product_availability.xml',
