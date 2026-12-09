@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_orders_zip.ZipCodeDialog">
+        <Dialog size="'md'" title="props.title">
+            <p t-if="props.body" t-out="props.body" class="text-prewrap"/>
+            <div class="zipcode-input-container mt-3 p-3 border rounded bg-light">
+                <label for="zipcode-input-field" class="form-label fw-bold">
+                    <i class="fa fa-map-marker me-2"/>Código Postal:
+                </label>
+                <input
+                    id="zipcode-input-field"
+                    type="text"
+                    class="form-control form-control-lg"
+                    t-att-value="state.zipCode"
+                    t-on-input="onZipCodeChange"
+                    t-on-keydown.enter="confirm"
+                    placeholder="Ej: 28001"
+                    maxlength="10"
+                    autocomplete="postal-code"
+                    autofocus="autofocus"
+                />
+                <small class="form-text text-muted d-block mt-1">
+                    <i class="fa fa-info-circle me-1"/>Entre 4 y 10 caracteres (opcional)
+                </small>
+                <div t-if="state.zipError" class="alert alert-danger mt-2 mb-0 py-2" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2"/><t t-esc="state.zipError"/>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="confirm" t-esc="props.confirmLabel"/>
+                <button class="btn btn-secondary" t-on-click="skip" t-esc="props.cancelLabel"/>
+            </t>
+        </Dialog>
+    </t>
+</templates>

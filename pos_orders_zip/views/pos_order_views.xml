@@ -18,15 +18,17 @@
         <field name="model">pos.order</field>
         <field name="inherit_id" ref="point_of_sale.view_pos_order_filter"/>
         <field name="arch" type="xml">
-            <search position="inside">
+            <field name="partner_id" position="after">
                 <field name="walkin_zip_code" string="Código Postal"/>
+            </field>
+            <filter name="invoiced" position="before">
                 <filter name="with_zipcode" string="Con Código Postal"
                         domain="[('walkin_zip_code', '!=', False)]"/>
-                <group expand="0" string="Agrupar por">
-                    <filter name="group_zipcode" string="Código Postal"
-                            context="{'group_by': 'walkin_zip_code'}"/>
-                </group>
-            </search>
+            </filter>
+            <filter name="order_month" position="after">
+                <filter name="group_zipcode" string="Código Postal"
+                        context="{'group_by': 'walkin_zip_code'}"/>
+            </filter>
         </field>
     </record>
 

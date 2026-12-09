@@ -1,6 +1,6 @@
 {
     'name': 'Calatayud Website Migration Fix',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'category': 'Website/Website',
     'summary': 'Corrige errores de la web de producto tras migrar de Odoo 17 a 18',
     'description': """

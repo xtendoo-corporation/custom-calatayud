@@ -1,6 +1,6 @@
 {
     'name': 'Website Force Login',
-    'version': '18.0',
+    'version': '19.0.1.0.0',
     'author': 'Guillermo Barcena Lopez, Daniel López Bermúdez',
     'category': 'Website',
     'summary': 'Redirige a los usuarios públicos a la página de login',

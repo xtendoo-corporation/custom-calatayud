@@ -21,7 +21,7 @@
 #############################################################################
 {
     'name': 'Website Decimal Quantity',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'category': 'Website',
     'summary': 'The app allows to select quantity in decimal for products '
                'in Website/Shop',
@@ -36,7 +36,7 @@
     ],
     'assets': {
         'web.assets_frontend': [
-            '/website_decimal_quantity/static/src/js/website_sale.js',
+            'website_decimal_quantity/static/src/interactions/**/*',
         ],
     },
     'images': ['static/description/banner.png'],

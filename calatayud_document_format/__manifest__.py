@@ -1,6 +1,6 @@
 {
     "name": "Document format Calatayud",
-    "version": "18.0",
+    "version": "19.0.1.0.0",
     "author": "Salvador Gonzalez (https://xtendoo.es)",
     "category": "Calatayud",
     "license": "AGPL-3",
@@ -8,7 +8,7 @@
         'base_setup',
         'product',
         'analytic',
-        'account_payment_partner',
+        'account_payment_mode',
         'portal',
         'purchase',
         'sale',

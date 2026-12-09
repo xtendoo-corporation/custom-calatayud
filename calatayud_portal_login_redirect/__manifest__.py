@@ -1,6 +1,6 @@
 {
     'name': 'Calatayud Portal Login Redirect to Website',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'category': 'Website/Website',
     'summary': 'Los usuarios de portal, al iniciar sesión, aterrizan en la tienda en vez de en "Mi cuenta"',
     'description': """

@@ -1,6 +1,6 @@
 {
     "name": "Importador de Asientos Contables",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "summary": "Importa apuntes contables desde Excel a la contabilidad de Odoo",
     "category": "Accounting",
     "author": "Xtendoo",

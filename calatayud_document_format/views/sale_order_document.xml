@@ -6,46 +6,47 @@
                   inherit_id="sale.report_saleorder_document">
 
             <xpath expr="//th[@name='th_taxes']" position="replace">
-                <th name="th_taxes"/>
+                <th name="th_taxes" t-if="display_taxes">
+                    <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                </th>
             </xpath>
 
-            <xpath expr="//table[1]/thead[1]/tr[1]/th[1]" position="replace">
+            <xpath expr="//th[@name='th_description']" position="replace">
+                <th name="th_product_name" class="text-start">
+                    <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                    <span>Nombre</span>
+                </th>
                 <th name="th_product_line_name" class="text-start">
+                    <t t-set="colspan_count" t-value="colspan_count + 1"/>
                     <span>Descripción</span>
                 </th>
             </xpath>
 
-            <xpath expr="//table[1]/thead[1]/tr[1]/th[1]" position="before">
-                <th name="th_product_name" class="text-start">
-                    <span>Nombre</span>
-                </th>
-            </xpath>
-
-            <xpath expr="//table[1]/tbody/t/tr/t[1]/td[1]" position="replace">
+            <xpath expr="//td[@name='td_product_name']" position="replace">
                 <td name="td_product_line_name">
                     <span t-field="line.product_line_name" style="font-size:12px"/>
                 </td>
-            </xpath>
-
-            <xpath expr="//table[1]/tbody/t/tr/t[1]/td[2]" position="replace">
                 <td name="td_product_line_description">
                     <span t-field="line.product_line_description" style="font-size:12px"/>
                 </td>
             </xpath>
 
-            <xpath expr="//table[1]/tbody/t/tr/t[1]/td[2]" position="after">
+            <xpath expr="//td[@name='td_product_quantity']" position="replace">
                 <td name="td_quantity_product" style="text-align:right;">
                     <span t-field="line.product_uom_qty" style="font-size:12px"/>
                 </td>
             </xpath>
 
             <xpath expr="//th[@name='th_priceunit']" position="replace">
-                <th name="th_priceunit" class="text-end">Precio</th>
+                <th name="th_priceunit" class="text-end">
+                    <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                    Precio
+                </th>
             </xpath>
 
-            <xpath expr="//td[@name='td_taxes']/span[1]" position="replace"/>
+            <xpath expr="//td[@name='td_product_taxes']/span[1]" position="replace"/>
 
-            <xpath expr="//tbody[@class='sale_tbody']" position="attributes">
+            <xpath expr="//tbody[hasclass('sale_tbody')]" position="attributes">
                 <attribute name="style">font-size:12px</attribute>
             </xpath>
 

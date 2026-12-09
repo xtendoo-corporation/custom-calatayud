@@ -57,7 +57,7 @@
             </xpath>
 
             <!--            Cambiar titulo visualmente para que tenga sincronía con otros albaranes-->
-            <xpath expr="//div[@class='page']/h2" position="replace">
+            <xpath expr="//div[hasclass('page')]/h2" position="replace">
                 <br/>
                 <h1 t-field="o.name" class="mt0"/>
             </xpath>

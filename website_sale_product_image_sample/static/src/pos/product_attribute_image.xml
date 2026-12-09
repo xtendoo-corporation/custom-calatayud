@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="website_sale_product_image_sample.ImageProductAttribute"
+       t-inherit="point_of_sale.ImageProductAttribute"
+       t-inherit-mode="extension">
+        <xpath expr="//t[@t-set='img_style']" position="replace">
+            <t t-set="variant_image_url" t-value="getVariantImageUrl(value)"/>
+            <t t-set="img_style" t-value="variant_image_url ? 'background:url(' + variant_image_url + ') center/contain no-repeat;' : (value.image ? 'background:url(/web/image/product.template.attribute.value/' + value.id + '/image); background-size:cover;' : '')"/>
+        </xpath>
+    </t>
+</templates>

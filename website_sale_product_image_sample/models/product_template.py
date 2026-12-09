@@ -4,29 +4,28 @@ from odoo import models
 class ProductTemplate(models.Model):
     _inherit = "product.template"
 
-    def _get_combination_info_image(self, combination_info):
-        if combination_info and combination_info.get("product_id"):
-            product = (
-                self.env["product.product"].sudo().browse(combination_info["product_id"])
-            )
-            return self.env["website"].image_url(product, "image_256", size=256)
+    def _get_variant_image_url(self, combination, ptav):
+        """URL (256px) of the variant that results from picking ``ptav``.
+
+        The values of ``combination`` belonging to other attribute lines are kept;
+        the one of ``ptav``'s line is replaced by ``ptav``. Returns '' when no
+        variant matches.
+        """
+        self.ensure_one()
+        new_combination = (
+            combination.filtered(lambda c: c.attribute_line_id != ptav.attribute_line_id) | ptav
+        )
+        variant = self._get_variant_for_combination(new_combination)
+        if variant:
+            return self.env["website"].image_url(variant.sudo(), "image_256", size=256)
         return ""
 
     def get_single_product_variant(self):
         res = super().get_single_product_variant()
-
-        # Si el producto tiene atributos tipo imagen, forzar apertura del configurador
-
-        has_image_attributes = any(
-            line.attribute_id.display_type == 'image'
-            for line in self.attribute_line_ids
-        )
-
-        # Si hay una sola variante, pero se necesita mostrar imágenes, vaciamos 'res'
-        # para forzar que el configurador se abra en las líneas de pedido.
-        print(f"{'*'*100}{has_image_attributes}{'*'*100}")
-        if has_image_attributes:
-            print(f"[DEBUG] get_single_product_variant result: {res} PERSONLIZADO 2")
+        # With image attributes always open the configurator, even if there is a
+        # single variant, so that the user can see the image samples.
+        if any(
+            line.attribute_id.display_type == "image" for line in self.attribute_line_ids
+        ):
             return {}
-
         return res

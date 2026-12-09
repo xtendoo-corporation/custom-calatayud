@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <template id="calatayud_document_format.report_picking_inherited" inherit_id="stock.report_picking">
-        <xpath expr="//div[@name='div_incoming_address']" position="replace">
+        <xpath expr="//div[@name='div_outgoing_address']" position="replace">
             <div class="col-5 offset-1" name="div_outgoing_address">
                 <div t-if="o.should_print_delivery_address()">
                     <span>
@@ -20,7 +20,7 @@
                 </div>
             </div>
         </xpath>
-        <xpath expr="//div[@name='div_outgoing_address']" position="replace">
+        <xpath expr="//div[@name='div_customer_address']" position="replace">
             <div class="col-6" name="div_incoming_address">
                 <t t-set="show_partner" t-value="False"/>
                 <div t-if="o.picking_type_id.code=='incoming' and o.partner_id">

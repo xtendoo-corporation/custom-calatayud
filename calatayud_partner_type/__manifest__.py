@@ -1,7 +1,7 @@
 {
     'name': 'Partner Type',
     'summary': 'Añade tipo de contacto (profesional/particular)',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'category': 'Contact',
     'author': 'Xtendoo Software SLU',
     'website': 'https://www.xtendoo.es',

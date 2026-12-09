@@ -7,8 +7,8 @@ class IrUiView(models.Model):
 
     def _calatayud_fix_stale_website_views(self, keys=None):
         """Restablece las vistas qweb por-website de website_sale que conservan el
-        template Odoo 17 (desactualizado tras la migración a Odoo 18) al template
-        genérico actual de Odoo 18.
+        template Odoo 17 (desactualizado tras la migración) al template
+        genérico actual de Odoo 19.
 
         Criterio: para cada vista por-website activa de website_sale.* (o de las
         `keys` indicadas) que tenga una vista genérica equivalente (misma key,

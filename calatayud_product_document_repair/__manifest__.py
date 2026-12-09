@@ -1,6 +1,6 @@
 {
     'name': 'Calatayud Product Document Repair',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'category': 'Website/Website',
     'summary': 'Recupera el contenido perdido de los documentos de producto tras la migración 17 a 18',
     'description': """
