@@ -4,7 +4,7 @@
          y en el reorden rápido: 2.5 se mostraba como "2". -->
     <template id="cart_summary_content_decimal" inherit_id="website_sale.cart_summary_content">
         <xpath expr="//t[@t-out='int(line.product_uom_qty)']" position="attributes">
-            <attribute name="t-out">int(line.product_uom_qty) if line.product_uom_qty == int(line.product_uom_qty) else line.product_uom_qty</attribute>
+            <attribute name="t-out">int(line.product_uom_qty) if line.product_uom_qty == int(line.product_uom_qty) else str(line.product_uom_qty).replace('.', request.env['res.lang']._lang_get(request.env.lang).decimal_point or ',')</attribute>
         </xpath>
     </template>
     <template id="quick_reorder_history_decimal" inherit_id="website_sale.quick_reorder_history">
